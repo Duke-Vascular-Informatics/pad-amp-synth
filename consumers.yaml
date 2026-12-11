@@ -25,6 +25,8 @@ dataset_id: pad_amp
 # Registry consumers deliberately not checked here.
 not_checked:
   - pad-bka-aka-prog   # flat-template repo: cohorts are cohorts/*.sql, with no inst/Cohorts.csv for the QC to read
+  - pad-amp-neuroma-ci # design stage (2026-12-11): no cohorts yet. Move under consumers: once its inst/cohorts/ exist;
+                       # it needs dataset v4 (--cdm_schema=omop_synth_pad_amp_v4), the first with neuroma / TMR states
 
 consumers:
   - study: pad-amp-ed-desc
