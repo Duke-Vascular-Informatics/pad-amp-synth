@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PAD/SSI Synthea Module Diagram</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: sans-serif; margin: 2em; max-width: 1400px; background: #f5f5f5; color: #222; }
+    h1 { color: #1a1a2e; }
+    .diagram-box { background: white; border: 1px solid #ddd; border-radius: 6px; padding: 1.5em; overflow-x: auto; margin-top: 1em; }
+    footer { margin-top: 3em; font-size: 0.8em; color: #aaa; border-top: 1px solid #eee; padding-top: 1em; }
+  </style>
+</head>
+<body>
+  <h1>Synthea Study Module &mdash; State Diagram</h1>
+  <p>Generated from the study module JSON. Each node shows state name, type, and codes. Open in any modern browser.</p>
+  <div class="diagram-box">
+    <div class="mermaid">
+%%{init: {'theme': 'default', 'flowchart': {'useMaxWidth': true, 'htmlLabels': true}} }%%
+flowchart TD
+  n001["&lt;b&gt;Initial&lt;/b&gt;&lt;br/&gt;[Initial]"]
+  n002["&lt;b&gt;Neuroma Primary Eligibility&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n003["&lt;b&gt;Neuroma Primary Frailty Split&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n004["&lt;b&gt;Neuroma Primary Draw Frail&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n005["&lt;b&gt;Neuroma Primary Draw NonFrail&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n006["&lt;b&gt;Primary Reimplant Code Split&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n007["&lt;b&gt;Primary TMR Procedure&lt;/b&gt;&lt;br/&gt;[Procedure]&lt;br/&gt;SNOMED-CT 785812008: Targeted muscle reinnervation (vocab query — OMOP 37203945)"]
+  n008["&lt;b&gt;Primary Pedicle Transfer Procedure&lt;/b&gt;&lt;br/&gt;[Procedure]&lt;br/&gt;SNOMED-CT 63694007: Nerve pedicle transfer, first stage (vocab query — OMOP 4273088)"]
+  n009["&lt;b&gt;Set Primary TMR True&lt;/b&gt;&lt;br/&gt;[SetAttribute]"]
+  n010["&lt;b&gt;Neuroma Month Entry&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n011["&lt;b&gt;Neuroma Hazard Router&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n012["&lt;b&gt;Neuroma Hazard NoTMR NonFrail&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n013["&lt;b&gt;Neuroma Hazard NoTMR Frail&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n014["&lt;b&gt;Neuroma Hazard TMR NonFrail&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n015["&lt;b&gt;Neuroma Hazard TMR Frail&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n016["&lt;b&gt;Neuroma Dx Encounter&lt;/b&gt;&lt;br/&gt;[Encounter]&lt;br/&gt;SNOMED-CT 185349003: Encounter for check up (vocab query — OMOP 4085799)"]
+  n017["&lt;b&gt;Neuroma Onset&lt;/b&gt;&lt;br/&gt;[ConditionOnset]&lt;br/&gt;SNOMED-CT 81196009: Neuroma of amputation stump (vocab query — OMOP 196613)"]
+  n018["&lt;b&gt;Neuroma Stump Pain Split&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n019["&lt;b&gt;Stump Pain Onset&lt;/b&gt;&lt;br/&gt;[ConditionOnset]&lt;br/&gt;SNOMED-CT 247381009: Limb stump pain (vocab query — OMOP 4082797)"]
+  n020["&lt;b&gt;Set Neuroma Occurred&lt;/b&gt;&lt;br/&gt;[SetAttribute]"]
+  n021["&lt;b&gt;Neuroma Dx Encounter End&lt;/b&gt;&lt;br/&gt;[EncounterEnd]"]
+  n022["&lt;b&gt;Neuroma Secondary Gate&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n023["&lt;b&gt;Neuroma Secondary Draw&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n024["&lt;b&gt;Secondary Surgery Encounter&lt;/b&gt;&lt;br/&gt;[Encounter]&lt;br/&gt;SNOMED-CT 185349003: Encounter for check up (vocab query — OMOP 4085799)"]
+  n025["&lt;b&gt;Secondary Neuroma Excision&lt;/b&gt;&lt;br/&gt;[Procedure]&lt;br/&gt;SNOMED-CT 180050005: Excision neuroma amputation stump (vocab query — OMOP 4108568)"]
+  n026["&lt;b&gt;Secondary Technique Split&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n027["&lt;b&gt;Secondary TMR Procedure&lt;/b&gt;&lt;br/&gt;[Procedure]&lt;br/&gt;SNOMED-CT 785812008: Targeted muscle reinnervation (vocab query — OMOP 37203945)"]
+  n028["&lt;b&gt;Secondary Implant Muscle Procedure&lt;/b&gt;&lt;br/&gt;[Procedure]&lt;br/&gt;SNOMED-CT 112950009: Implantation of nerve end into muscle (vocab query — OMOP 4013498)"]
+  n029["&lt;b&gt;Set Secondary Done&lt;/b&gt;&lt;br/&gt;[SetAttribute]"]
+  n030["&lt;b&gt;Secondary Surgery Encounter End&lt;/b&gt;&lt;br/&gt;[EncounterEnd]"]
+  n031["&lt;b&gt;Post Index Inpatient Delay&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n032["&lt;b&gt;Reamp Already Occurred Check&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n033["&lt;b&gt;Terminal&lt;/b&gt;&lt;br/&gt;[Terminal]"]
+
+  n001 --&gt; n002
+  n002 -- Or --&gt; n003
+  n002 -- else --&gt; n031
+  n003 -- Active Condition: Frailty (vocab query — OMOP 4086506) --&gt; n004
+  n003 -- else --&gt; n005
+  n004 -- 10% --&gt; n006
+  n004 -- 90% --&gt; n031
+  n005 -- 30% --&gt; n006
+  n005 -- 70% --&gt; n031
+  n006 -- 60% --&gt; n007
+  n006 -- 40% --&gt; n008
+  n007 --&gt; n009
+  n008 --&gt; n009
+  n009 --&gt; n031
+  n010 -- Attribute: == TRUE --&gt; n022
+  n010 -- Or --&gt; n011
+  n010 -- else --&gt; n032
+  n011 -- And --&gt; n015
+  n011 -- Attribute: == TRUE --&gt; n014
+  n011 -- Active Condition: Frailty --&gt; n013
+  n011 -- else --&gt; n012
+  n012 -- 2.4% --&gt; n016
+  n012 -- 97.6% --&gt; n032
+  n013 -- 1.4% --&gt; n016
+  n013 -- 98.7% --&gt; n032
+  n014 -- 0.9% --&gt; n016
+  n014 -- 99.1% --&gt; n032
+  n015 -- 0.5% --&gt; n016
+  n015 -- 99.5% --&gt; n032
+  n016 --&gt; n017
+  n017 --&gt; n018
+  n018 -- 80% --&gt; n019
+  n018 -- 20% --&gt; n020
+  n019 --&gt; n020
+  n020 --&gt; n021
+  n021 --&gt; n032
+  n022 -- Attribute: == TRUE --&gt; n032
+  n022 -- else --&gt; n023
+  n023 -- 10% --&gt; n024
+  n023 -- 90% --&gt; n032
+  n024 --&gt; n025
+  n025 --&gt; n026
+  n026 -- 50% --&gt; n027
+  n026 -- 40% --&gt; n028
+  n026 -- 10% --&gt; n029
+  n027 --&gt; n029
+  n028 --&gt; n029
+  n029 --&gt; n030
+  n030 --&gt; n032
+  n031 --&gt; n033
+  n032 --&gt; n033
+    </div>
+  </div>
+
+  <footer>
+    Rendered with <a href="https://mermaid.js.org">Mermaid.js</a> (CDN). Requires an internet connection.
+  </footer>
+  <script>mermaid.initialize({ startOnLoad: true });</script>
+</body>
+</html>

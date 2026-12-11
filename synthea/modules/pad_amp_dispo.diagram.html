@@ -233,6 +233,35 @@ flowchart TD
   n212["&lt;b&gt;Decoy Ray Procedure&lt;/b&gt;&lt;br/&gt;[Procedure]&lt;br/&gt;SNOMED-CT 405443002: Ray amputation of foot (vocab query — OMOP 4226945)"]
   n213["&lt;b&gt;Set Decoy Toe Ray&lt;/b&gt;&lt;br/&gt;[SetAttribute]"]
   n214["&lt;b&gt;Month Loop Check&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n215["&lt;b&gt;Neuroma Primary Eligibility&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n216["&lt;b&gt;Neuroma Primary Frailty Split&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n217["&lt;b&gt;Neuroma Primary Draw Frail&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n218["&lt;b&gt;Neuroma Primary Draw NonFrail&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n219["&lt;b&gt;Primary Reimplant Code Split&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n220["&lt;b&gt;Primary TMR Procedure&lt;/b&gt;&lt;br/&gt;[Procedure]&lt;br/&gt;SNOMED-CT 785812008: Targeted muscle reinnervation (vocab query — OMOP 37203945)"]
+  n221["&lt;b&gt;Primary Pedicle Transfer Procedure&lt;/b&gt;&lt;br/&gt;[Procedure]&lt;br/&gt;SNOMED-CT 63694007: Nerve pedicle transfer, first stage (vocab query — OMOP 4273088)"]
+  n222["&lt;b&gt;Set Primary TMR True&lt;/b&gt;&lt;br/&gt;[SetAttribute]"]
+  n223["&lt;b&gt;Neuroma Month Entry&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n224["&lt;b&gt;Neuroma Hazard Router&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n225["&lt;b&gt;Neuroma Hazard NoTMR NonFrail&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n226["&lt;b&gt;Neuroma Hazard NoTMR Frail&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n227["&lt;b&gt;Neuroma Hazard TMR NonFrail&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n228["&lt;b&gt;Neuroma Hazard TMR Frail&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n229["&lt;b&gt;Neuroma Dx Encounter&lt;/b&gt;&lt;br/&gt;[Encounter]&lt;br/&gt;SNOMED-CT 185349003: Encounter for check up (vocab query — OMOP 4085799)"]
+  n230["&lt;b&gt;Neuroma Onset&lt;/b&gt;&lt;br/&gt;[ConditionOnset]&lt;br/&gt;SNOMED-CT 81196009: Neuroma of amputation stump (vocab query — OMOP 196613)"]
+  n231["&lt;b&gt;Neuroma Stump Pain Split&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n232["&lt;b&gt;Stump Pain Onset&lt;/b&gt;&lt;br/&gt;[ConditionOnset]&lt;br/&gt;SNOMED-CT 247381009: Limb stump pain (vocab query — OMOP 4082797)"]
+  n233["&lt;b&gt;Set Neuroma Occurred&lt;/b&gt;&lt;br/&gt;[SetAttribute]"]
+  n234["&lt;b&gt;Neuroma Dx Encounter End&lt;/b&gt;&lt;br/&gt;[EncounterEnd]"]
+  n235["&lt;b&gt;Neuroma Secondary Gate&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n236["&lt;b&gt;Neuroma Secondary Draw&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n237["&lt;b&gt;Secondary Surgery Encounter&lt;/b&gt;&lt;br/&gt;[Encounter]&lt;br/&gt;SNOMED-CT 185349003: Encounter for check up (vocab query — OMOP 4085799)"]
+  n238["&lt;b&gt;Secondary Neuroma Excision&lt;/b&gt;&lt;br/&gt;[Procedure]&lt;br/&gt;SNOMED-CT 180050005: Excision neuroma amputation stump (vocab query — OMOP 4108568)"]
+  n239["&lt;b&gt;Secondary Technique Split&lt;/b&gt;&lt;br/&gt;[Simple]"]
+  n240["&lt;b&gt;Secondary TMR Procedure&lt;/b&gt;&lt;br/&gt;[Procedure]&lt;br/&gt;SNOMED-CT 785812008: Targeted muscle reinnervation (vocab query — OMOP 37203945)"]
+  n241["&lt;b&gt;Secondary Implant Muscle Procedure&lt;/b&gt;&lt;br/&gt;[Procedure]&lt;br/&gt;SNOMED-CT 112950009: Implantation of nerve end into muscle (vocab query — OMOP 4013498)"]
+  n242["&lt;b&gt;Set Secondary Done&lt;/b&gt;&lt;br/&gt;[SetAttribute]"]
+  n243["&lt;b&gt;Secondary Surgery Encounter End&lt;/b&gt;&lt;br/&gt;[EncounterEnd]"]
 
   n001 --&gt; n002
   n002 --&gt; n003
@@ -437,7 +466,7 @@ flowchart TD
   n147 --&gt; n148
   n148 --&gt; n149
   n149 --&gt; n170
-  n150 --&gt; n114
+  n150 --&gt; n215
   n151 --&gt; n158
   n152 --&gt; n160
   n153 --&gt; n159
@@ -469,7 +498,7 @@ flowchart TD
   n173 --&gt; n174
   n174 --&gt; n175
   n175 --&gt; n176
-  n176 --&gt; n177
+  n176 --&gt; n223
   n177 -- Attribute: == TRUE --&gt; n204
   n177 -- else --&gt; n178
   n178 -- Attribute: == TM --&gt; n179
@@ -530,6 +559,54 @@ flowchart TD
   n213 --&gt; n214
   n214 -- Attribute: &lt; 12 --&gt; n175
   n214 -- else --&gt; n130
+  n215 -- Or --&gt; n216
+  n215 -- else --&gt; n114
+  n216 -- Active Condition: Frailty (vocab query — OMOP 4086506) --&gt; n217
+  n216 -- else --&gt; n218
+  n217 -- 10% --&gt; n219
+  n217 -- 90% --&gt; n114
+  n218 -- 30% --&gt; n219
+  n218 -- 70% --&gt; n114
+  n219 -- 60% --&gt; n220
+  n219 -- 40% --&gt; n221
+  n220 --&gt; n222
+  n221 --&gt; n222
+  n222 --&gt; n114
+  n223 -- Attribute: == TRUE --&gt; n235
+  n223 -- Or --&gt; n224
+  n223 -- else --&gt; n177
+  n224 -- And --&gt; n228
+  n224 -- Attribute: == TRUE --&gt; n227
+  n224 -- Active Condition: Frailty --&gt; n226
+  n224 -- else --&gt; n225
+  n225 -- 2.4% --&gt; n229
+  n225 -- 97.6% --&gt; n177
+  n226 -- 1.4% --&gt; n229
+  n226 -- 98.7% --&gt; n177
+  n227 -- 0.9% --&gt; n229
+  n227 -- 99.1% --&gt; n177
+  n228 -- 0.5% --&gt; n229
+  n228 -- 99.5% --&gt; n177
+  n229 --&gt; n230
+  n230 --&gt; n231
+  n231 -- 80% --&gt; n232
+  n231 -- 20% --&gt; n233
+  n232 --&gt; n233
+  n233 --&gt; n234
+  n234 --&gt; n177
+  n235 -- Attribute: == TRUE --&gt; n177
+  n235 -- else --&gt; n236
+  n236 -- 10% --&gt; n237
+  n236 -- 90% --&gt; n177
+  n237 --&gt; n238
+  n238 --&gt; n239
+  n239 -- 50% --&gt; n240
+  n239 -- 40% --&gt; n241
+  n239 -- 10% --&gt; n242
+  n240 --&gt; n242
+  n241 --&gt; n242
+  n242 --&gt; n243
+  n243 --&gt; n177
     </div>
   </div>
 

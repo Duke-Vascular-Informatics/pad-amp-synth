@@ -209,7 +209,10 @@ vocab_delimiter <- "\t"
 # Fresh CDM schema used only for ETLSyntheaBuilder-driven table lifecycle.
 # Derived from cfg$study_name after config loads: omop_synth_<study_name>.
 # Set to a non-NULL string here only to override the derived value.
-target_cdm_schema_base <- "omop_synth_pad_amp_v3"  # v3 — VERSIONED target.
+target_cdm_schema_base <- "omop_synth_pad_amp_v4"  # v4 — VERSIONED target.
+  # CHANGED 2026-12-11 for pad_amp v4 (neuroma / nerve-reimplantation sub-graph for pad-amp-neuroma-ci).
+  # v3 (omop_synth_pad_amp_v3) is pinned by pad-bka-aka-prog, pad-amp-ed-desc, pad-amp-nhd-prog and
+  # pad-amp-nhd-val and must never be rebuilt in place.
   # CHANGED 2026-10-11 for pad_amp v3 (module now emits the concepts the Falls, weight-loss and
   # functional-status cohorts include). v2 (omop_synth_pad_amp_v2) is pinned by pad-bka-aka-prog,
   # pad-amp-ed-desc, pad-amp-nhd-prog and pad-amp-nhd-val and must never be rebuilt in place;

@@ -1,0 +1,335 @@
+{
+  "name": "pad_amp neuroma + nerve reimplantation sub-graph (merged into pad_amp_dispo.json)",
+  "remarks": [
+    "=======================================================================",
+    "SUB-GRAPH: stump neuroma and nerve reimplantation (TMR / nerve pedicle",
+    "transfer / implantation of nerve end into muscle). Added 2026-12-11 for",
+    "pad-amp-neuroma-ci. This is the authoritative, reviewable copy. It is",
+    "spliced into synthea/modules/pad_amp_dispo.json by",
+    "scripts/synthea/merge_module_sources.R, which rewires two hook states:",
+    "  Index_Sequence_Complete -> Neuroma_Primary_Eligibility (was Post_Index_Inpatient_Delay)",
+    "  Month_Delay             -> Neuroma_Month_Entry         (was Reamp_Already_Occurred_Check)",
+    "Initial, Terminal and the two stub states at the bottom exist only so this",
+    "file is a valid standalone graph for review and diagramming; the merge",
+    "drops them (the real states live in the merged module).",
+    "",
+    "PATHWAY",
+    "  1. PRIMARY (index admission, at the definitive amputation): patients with",
+    "     a below-knee (TT) or above-knee (TF) index level may receive primary",
+    "     nerve reimplantation. Coded as TMR 785812008 (60%) or nerve pedicle",
+    "     transfer, first stage 63694007 (40%) -- the SNOMED target of CPT4 64905,",
+    "     which is how TMR is billed on real data. Transmetatarsal (TM) patients",
+    "     never receive it. Staged amputations reach this point after their",
+    "     second code, so primary TMR lands on the definitive closure date",
+    "     (index day or within the staged window) -- the same pattern real",
+    "     staged closures produce.",
+    "  2. NEUROMA (inside the 12 monthly slices of the re-amputation loop, TT/TF",
+    "     only): a monthly hazard of symptomatic stump neuroma, diagnosed at an",
+    "     outpatient visit as 81196009 (the parent concept every ICD-10-CM T87.3x",
+    "     code maps to), with limb stump pain 247381009 co-coded 80% of the time.",
+    "     One neuroma per patient.",
+    "  3. SECONDARY (later monthly slices): among patients with a neuroma, a",
+    "     monthly probability of neuroma surgery: excision 180050005, then TMR",
+    "     785812008 (50%), implantation of nerve end into muscle 112950009 (40%),",
+    "     or excision alone (10%). Earliest is the slice after diagnosis.",
+    "",
+    "PLANTED STRUCTURE -- ARBITRARY, FOR PIPELINE TESTING, NOT EVIDENCE",
+    "  Synthea does not preserve real associations. These numbers are chosen so",
+    "  the consuming study can check that its pipeline recovers a known answer;",
+    "  they must never be read as an effect estimate or used to tune an analysis",
+    "  plan. Cumulative neuroma risk over 12 slices with no competing events:",
+    "                       not frail   frail (248279007 active)",
+    "    no primary TMR       25%          15%",
+    "    primary TMR          10%           6%",
+    "  i.e. a planted risk ratio of 0.4 for primary TMR in both strata.",
+    "  Primary TMR probability: 30% if not frail, 10% if frail (TT/TF only).",
+    "  Frailty therefore CONFOUNDS the TMR -> neuroma relationship (frail",
+    "  patients get less TMR and have fewer diagnosed neuromas -- standing in",
+    "  for the DAG's prosthetic-candidacy and follow-up paths). The crude risk",
+    "  ratio is biased toward the null; adjusting for frailty should recover 0.4.",
+    "  Monthly hazards: h = 1 - (1 - cumulative)^(1/12).",
+    "  Primary TMR is ENRICHED well above plausible real-world use in",
+    "  dysvascular amputation so the exposed group is not empty at n ~ 1,500.",
+    "",
+    "CODES -- all SNOMED standard, [vocab query] against omop_vocab 2026-12-11:",
+    "  81196009  -> 196613   Neuroma of amputation stump",
+    "  247381009 -> 4082797  Limb stump pain (in catalog post_amputation_pain)",
+    "  785812008 -> 37203945 Targeted muscle reinnervation",
+    "  63694007  -> 4273088  Nerve pedicle transfer, first stage",
+    "  112950009 -> 4013498  Implantation of nerve end into muscle",
+    "  180050005 -> 4108568  Excision neuroma amputation stump",
+    "  248279007 -> 4086506  Frailty (read only, emitted elsewhere in the module)",
+    "  185349003 -> 4085799  Encounter for check up (reused encounter code)",
+    "=======================================================================",
+    "ATTRIBUTES set here: neuroma_primary_tmr, neuroma_occurred, neuroma_secondary_done",
+    "ATTRIBUTES read here: amp_index_level (set by the index-sequence sub-graph)"
+  ],
+  "gmf_version": 2,
+  "states": {
+    "Initial": {
+      "type": "Initial",
+      "remarks": ["Standalone-review entry only; dropped by the merge."],
+      "direct_transition": "Neuroma_Primary_Eligibility"
+    },
+
+    "Neuroma_Primary_Eligibility": {
+      "type": "Simple",
+      "remarks": ["Entered from Index_Sequence_Complete, still inside the index admission. Only TT (below-knee) and TF (above-knee) index levels are eligible for primary reimplantation."],
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Or",
+            "conditions": [
+              {"condition_type": "Attribute", "attribute": "amp_index_level", "operator": "==", "value": "TT"},
+              {"condition_type": "Attribute", "attribute": "amp_index_level", "operator": "==", "value": "TF"}
+            ]
+          },
+          "transition": "Neuroma_Primary_Frailty_Split"
+        },
+        {"transition": "Post_Index_Inpatient_Delay"}
+      ]
+    },
+    "Neuroma_Primary_Frailty_Split": {
+      "type": "Simple",
+      "remarks": ["Frailty (emitted earlier by the VA-FI covariate block) lowers the chance of primary TMR: the planted confounder."],
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "Active Condition",
+            "codes": [{"system": "SNOMED-CT", "code": "248279007", "display": "Frailty [vocab query — OMOP 4086506]"}]
+          },
+          "transition": "Neuroma_Primary_Draw_Frail"
+        },
+        {"transition": "Neuroma_Primary_Draw_NonFrail"}
+      ]
+    },
+    "Neuroma_Primary_Draw_Frail": {
+      "type": "Simple",
+      "remarks": ["RESEARCHER_ADJUSTS: P(primary TMR | frail) = 0.10 (enriched; see header)."],
+      "distributed_transition": [
+        {"distribution": 0.10, "transition": "Primary_Reimplant_Code_Split"},
+        {"distribution": 0.90, "transition": "Post_Index_Inpatient_Delay"}
+      ]
+    },
+    "Neuroma_Primary_Draw_NonFrail": {
+      "type": "Simple",
+      "remarks": ["RESEARCHER_ADJUSTS: P(primary TMR | not frail) = 0.30 (enriched; see header)."],
+      "distributed_transition": [
+        {"distribution": 0.30, "transition": "Primary_Reimplant_Code_Split"},
+        {"distribution": 0.70, "transition": "Post_Index_Inpatient_Delay"}
+      ]
+    },
+    "Primary_Reimplant_Code_Split": {
+      "type": "Simple",
+      "remarks": ["How the primary procedure is coded: the TMR concept itself, or nerve pedicle transfer (the SNOMED target of CPT4 64905, the usual real-world billing code). Both groups exist in the consuming study's feasibility counts."],
+      "distributed_transition": [
+        {"distribution": 0.6, "transition": "Primary_TMR_Procedure"},
+        {"distribution": 0.4, "transition": "Primary_Pedicle_Transfer_Procedure"}
+      ]
+    },
+    "Primary_TMR_Procedure": {
+      "type": "Procedure",
+      "codes": [{"system": "SNOMED-CT", "code": "785812008", "display": "Targeted muscle reinnervation [vocab query — OMOP 37203945]"}],
+      "direct_transition": "Set_Primary_TMR_True"
+    },
+    "Primary_Pedicle_Transfer_Procedure": {
+      "type": "Procedure",
+      "codes": [{"system": "SNOMED-CT", "code": "63694007", "display": "Nerve pedicle transfer, first stage [vocab query — OMOP 4273088]"}],
+      "direct_transition": "Set_Primary_TMR_True"
+    },
+    "Set_Primary_TMR_True": {
+      "type": "SetAttribute",
+      "attribute": "neuroma_primary_tmr",
+      "value": true,
+      "direct_transition": "Post_Index_Inpatient_Delay"
+    },
+
+    "Neuroma_Month_Entry": {
+      "type": "Simple",
+      "remarks": ["Entered once per monthly slice from Month_Delay, before the re-amputation and death hazards. Pass-through for TM patients. After a neuroma, the slice goes to the secondary-surgery gate instead of the hazard."],
+      "conditional_transition": [
+        {
+          "condition": {"condition_type": "Attribute", "attribute": "neuroma_occurred", "operator": "==", "value": true},
+          "transition": "Neuroma_Secondary_Gate"
+        },
+        {
+          "condition": {
+            "condition_type": "Or",
+            "conditions": [
+              {"condition_type": "Attribute", "attribute": "amp_index_level", "operator": "==", "value": "TT"},
+              {"condition_type": "Attribute", "attribute": "amp_index_level", "operator": "==", "value": "TF"}
+            ]
+          },
+          "transition": "Neuroma_Hazard_Router"
+        },
+        {"transition": "Reamp_Already_Occurred_Check"}
+      ]
+    },
+    "Neuroma_Hazard_Router": {
+      "type": "Simple",
+      "remarks": ["Pick the monthly neuroma hazard for this patient's (primary TMR, frailty) stratum."],
+      "conditional_transition": [
+        {
+          "condition": {
+            "condition_type": "And",
+            "conditions": [
+              {"condition_type": "Attribute", "attribute": "neuroma_primary_tmr", "operator": "==", "value": true},
+              {"condition_type": "Active Condition", "codes": [{"system": "SNOMED-CT", "code": "248279007", "display": "Frailty"}]}
+            ]
+          },
+          "transition": "Neuroma_Hazard_TMR_Frail"
+        },
+        {
+          "condition": {"condition_type": "Attribute", "attribute": "neuroma_primary_tmr", "operator": "==", "value": true},
+          "transition": "Neuroma_Hazard_TMR_NonFrail"
+        },
+        {
+          "condition": {"condition_type": "Active Condition", "codes": [{"system": "SNOMED-CT", "code": "248279007", "display": "Frailty"}]},
+          "transition": "Neuroma_Hazard_NoTMR_Frail"
+        },
+        {"transition": "Neuroma_Hazard_NoTMR_NonFrail"}
+      ]
+    },
+    "Neuroma_Hazard_NoTMR_NonFrail": {
+      "type": "Simple",
+      "remarks": ["RESEARCHER_ADJUSTS: 1 - 0.75^(1/12) = 0.0237 per slice -> 25% over 12 slices."],
+      "distributed_transition": [
+        {"distribution": 0.0237, "transition": "Neuroma_Dx_Encounter"},
+        {"distribution": 0.9763, "transition": "Reamp_Already_Occurred_Check"}
+      ]
+    },
+    "Neuroma_Hazard_NoTMR_Frail": {
+      "type": "Simple",
+      "remarks": ["RESEARCHER_ADJUSTS: 1 - 0.85^(1/12) = 0.0135 per slice -> 15% over 12 slices."],
+      "distributed_transition": [
+        {"distribution": 0.0135, "transition": "Neuroma_Dx_Encounter"},
+        {"distribution": 0.9865, "transition": "Reamp_Already_Occurred_Check"}
+      ]
+    },
+    "Neuroma_Hazard_TMR_NonFrail": {
+      "type": "Simple",
+      "remarks": ["RESEARCHER_ADJUSTS: 1 - 0.90^(1/12) = 0.0087 per slice -> 10% over 12 slices (planted RR 0.4)."],
+      "distributed_transition": [
+        {"distribution": 0.0087, "transition": "Neuroma_Dx_Encounter"},
+        {"distribution": 0.9913, "transition": "Reamp_Already_Occurred_Check"}
+      ]
+    },
+    "Neuroma_Hazard_TMR_Frail": {
+      "type": "Simple",
+      "remarks": ["RESEARCHER_ADJUSTS: 1 - 0.94^(1/12) = 0.0051 per slice -> 6% over 12 slices (planted RR 0.4)."],
+      "distributed_transition": [
+        {"distribution": 0.0051, "transition": "Neuroma_Dx_Encounter"},
+        {"distribution": 0.9949, "transition": "Reamp_Already_Occurred_Check"}
+      ]
+    },
+    "Neuroma_Dx_Encounter": {
+      "type": "Encounter",
+      "encounter_class": "outpatient",
+      "codes": [{"system": "SNOMED-CT", "code": "185349003", "display": "Encounter for check up [vocab query — OMOP 4085799]"}],
+      "direct_transition": "Neuroma_Onset"
+    },
+    "Neuroma_Onset": {
+      "type": "ConditionOnset",
+      "target_encounter": "Neuroma_Dx_Encounter",
+      "codes": [{"system": "SNOMED-CT", "code": "81196009", "display": "Neuroma of amputation stump [vocab query — OMOP 196613]"}],
+      "direct_transition": "Neuroma_Stump_Pain_Split"
+    },
+    "Neuroma_Stump_Pain_Split": {
+      "type": "Simple",
+      "remarks": ["A symptomatic neuroma is usually also coded as stump pain; 80% co-coding."],
+      "distributed_transition": [
+        {"distribution": 0.8, "transition": "Stump_Pain_Onset"},
+        {"distribution": 0.2, "transition": "Set_Neuroma_Occurred"}
+      ]
+    },
+    "Stump_Pain_Onset": {
+      "type": "ConditionOnset",
+      "target_encounter": "Neuroma_Dx_Encounter",
+      "codes": [{"system": "SNOMED-CT", "code": "247381009", "display": "Limb stump pain [vocab query — OMOP 4082797]"}],
+      "direct_transition": "Set_Neuroma_Occurred"
+    },
+    "Set_Neuroma_Occurred": {
+      "type": "SetAttribute",
+      "attribute": "neuroma_occurred",
+      "value": true,
+      "direct_transition": "Neuroma_Dx_Encounter_End"
+    },
+    "Neuroma_Dx_Encounter_End": {
+      "type": "EncounterEnd",
+      "direct_transition": "Reamp_Already_Occurred_Check"
+    },
+
+    "Neuroma_Secondary_Gate": {
+      "type": "Simple",
+      "remarks": ["One secondary operation per patient."],
+      "conditional_transition": [
+        {
+          "condition": {"condition_type": "Attribute", "attribute": "neuroma_secondary_done", "operator": "==", "value": true},
+          "transition": "Reamp_Already_Occurred_Check"
+        },
+        {"transition": "Neuroma_Secondary_Draw"}
+      ]
+    },
+    "Neuroma_Secondary_Draw": {
+      "type": "Simple",
+      "remarks": ["RESEARCHER_ADJUSTS: 10% per slice after diagnosis; about half of neuroma patients are operated on within the remaining slices."],
+      "distributed_transition": [
+        {"distribution": 0.10, "transition": "Secondary_Surgery_Encounter"},
+        {"distribution": 0.90, "transition": "Reamp_Already_Occurred_Check"}
+      ]
+    },
+    "Secondary_Surgery_Encounter": {
+      "type": "Encounter",
+      "encounter_class": "ambulatory",
+      "codes": [{"system": "SNOMED-CT", "code": "185349003", "display": "Encounter for check up [vocab query — OMOP 4085799]"}],
+      "direct_transition": "Secondary_Neuroma_Excision"
+    },
+    "Secondary_Neuroma_Excision": {
+      "type": "Procedure",
+      "codes": [{"system": "SNOMED-CT", "code": "180050005", "display": "Excision neuroma amputation stump [vocab query — OMOP 4108568]"}],
+      "direct_transition": "Secondary_Technique_Split"
+    },
+    "Secondary_Technique_Split": {
+      "type": "Simple",
+      "distributed_transition": [
+        {"distribution": 0.5, "transition": "Secondary_TMR_Procedure"},
+        {"distribution": 0.4, "transition": "Secondary_Implant_Muscle_Procedure"},
+        {"distribution": 0.1, "transition": "Set_Secondary_Done"}
+      ]
+    },
+    "Secondary_TMR_Procedure": {
+      "type": "Procedure",
+      "codes": [{"system": "SNOMED-CT", "code": "785812008", "display": "Targeted muscle reinnervation [vocab query — OMOP 37203945]"}],
+      "direct_transition": "Set_Secondary_Done"
+    },
+    "Secondary_Implant_Muscle_Procedure": {
+      "type": "Procedure",
+      "codes": [{"system": "SNOMED-CT", "code": "112950009", "display": "Implantation of nerve end into muscle [vocab query — OMOP 4013498]"}],
+      "direct_transition": "Set_Secondary_Done"
+    },
+    "Set_Secondary_Done": {
+      "type": "SetAttribute",
+      "attribute": "neuroma_secondary_done",
+      "value": true,
+      "direct_transition": "Secondary_Surgery_Encounter_End"
+    },
+    "Secondary_Surgery_Encounter_End": {
+      "type": "EncounterEnd",
+      "direct_transition": "Reamp_Already_Occurred_Check"
+    },
+
+    "Post_Index_Inpatient_Delay": {
+      "type": "Simple",
+      "remarks": ["STUB for standalone review: the real state lives in the merged module (index-sequence path). Dropped by the merge."],
+      "direct_transition": "Terminal"
+    },
+    "Reamp_Already_Occurred_Check": {
+      "type": "Simple",
+      "remarks": ["STUB for standalone review: the real state lives in the merged module (re-amputation loop). Dropped by the merge."],
+      "direct_transition": "Terminal"
+    },
+    "Terminal": {
+      "type": "Terminal"
+    }
+  }
+}
